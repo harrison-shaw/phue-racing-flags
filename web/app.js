@@ -1,7 +1,7 @@
 import { createApp } from 'vue'
 import { createRouter, createWebHashHistory } from 'vue-router'
 import 'bulma/css/bulma.min.css'
-import 'bulma-extensions/dist/css/all.min.css'
+import 'bulma-extensions/dist/css/bulma-extensions.min.css'
 import '@fortawesome/fontawesome-free/css/all.min.css'
 import './style.css'
 

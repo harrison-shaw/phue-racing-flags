@@ -155,7 +155,7 @@ def bridge_connection_works() -> bool:
         try:
             Bridge(HUE_CONNECTION['ip'])
             return True
-        except:
+        except Exception:
             return False
 
 

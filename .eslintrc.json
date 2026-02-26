@@ -10,5 +10,17 @@
   },
   "globals": {
     "eel": "readonly"
-  }
+  },
+  "overrides": [
+    {
+      "files": ["main.js"],
+      "env": {
+        "node": true,
+        "browser": false
+      },
+      "parserOptions": {
+        "sourceType": "commonjs"
+      }
+    }
+  ]
 }
