@@ -24,6 +24,9 @@ phue-racing-flags.spec
 eel.spec
 web.spec
 
+# vite build output
+web/dist/
+
 # project-specific files
 phue-rf-save.json
 prf-save.json

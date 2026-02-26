@@ -10,7 +10,9 @@ function createWindow () {
         title: 'phue-racing-flags',
         icon: path.join(__dirname, 'icon.ico'),
         webPreferences: {
-            nodeIntegration: true
+            contextIsolation: true,
+            nodeIntegration: false,
+            sandbox: true,
         },
         autoHideMenuBar: true
     })

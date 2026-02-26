@@ -6,15 +6,8 @@
     <meta http-equiv="X-UA-Compatible" content="ie=edge">
     <title>phue-racing-flags</title>
     <link rel="shortcut icon" type="image/x-icon" href="./assets/icon.ico">
-    <link rel="stylesheet" href="style.css">
-    <link rel="stylesheet" href="vendor/bulma/bulma.min.css">
-    <link rel="stylesheet" href="vendor/bulma/bulma-extensions.min.css">
-    <link rel="stylesheet" href="vendor/fontawesome/css/all.min.css">
-    <script type="application/javascript" src="vendor/vue/vue.global.js"></script>
-    <script type="application/javascript" src="vendor/vue/vuex.global.js"></script>
-    <script type="application/javascript" src="vendor/vue/vue-router.global.js"></script>
-    <script type="application/javascript" src="vendor/bulma/bulma-extensions.min.js"></script>
-    <script type="application/javascript" src="eel.js"></script>
+    <!-- eel.js is served dynamically by the Eel Python server at runtime -->
+    <script src="/eel.js"></script>
   </head>
   <body>
     <div id="app">
@@ -23,6 +16,6 @@
         <router-view></router-view>
       </div>
     </div>
+    <script type="module" src="./app.js"></script>
   </body>
-  <script type="module" src="app.js"></script>
 </html>

@@ -9,31 +9,35 @@ jobs:
     runs-on: windows-latest
 
     steps:
-      - uses: actions/checkout@v2
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
 
       - name: Check Python Version
         run: python --version
       - name: Check pip Version
         run: pip --version
-      - name: Install PyInstaller
-        run: pip install pyinstaller
+      - name: Install Python dependencies
+        run: pip install -r requirements.txt
       - name: Check PyInstaller Version
         run: pyinstaller --version
-      - name: Install Eel
-        run: pip install eel
       - name: Check npm Version
         run: npm --version
-      - name: Install electron via npm
-        run: npm install
+      - name: Install npm dependencies
+        run: npm ci
+      - name: Build frontend
+        run: npm run build
       - name: Create .exe File
-        run: pyinstaller web.py --add-data "eel;eel" --add-data "web;web" --add-data "node_modules/electron/dist;node_modules/electron/dist" --add-data "main.js;node_modules/electron/dist/resources/app" --add-data "package.json;node_modules/electron/dist/resources/app" --add-data="images/icon.ico;node_modules/electron/dist/resources/app"  --onefile --noconsole --name "phue-racing-flags" --icon="images/icon.ico"
+        run: pyinstaller web.py --add-data "eel;eel" --add-data "web/dist;web/dist" --add-data "node_modules/electron/dist;node_modules/electron/dist" --add-data "main.js;node_modules/electron/dist/resources/app" --add-data "package.json;node_modules/electron/dist/resources/app" --add-data="images/icon.ico;node_modules/electron/dist/resources/app"  --onefile --noconsole --name "phue-racing-flags" --icon="images/icon.ico"
       - name: Bump Version and Push Tag
         id: tag_version
-        uses: mathieudutour/github-tag-action@v5.5
+        uses: mathieudutour/github-tag-action@v6.2
         with:
           github_token: ${{ secrets.GITHUB_TOKEN }}
       - name: Release
-        uses: softprops/action-gh-release@v1
+        uses: softprops/action-gh-release@v2
         with:
           files: D:\a\phue-racing-flags\phue-racing-flags\dist\phue-racing-flags.exe
           tag_name: ${{ steps.tag_version.outputs.new_tag }}

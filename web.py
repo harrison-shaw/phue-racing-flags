@@ -20,7 +20,11 @@ GUI_COLOR_PENALTY_FLAG = '#b71c1c'
 GUI_COLOR_GREEN_FLAG = '#388E3C'
 GUI_COLOR_ORANGE_FLAG = '#FF6F00'
 
-SAVE_FILE_PATH = './prf-save.json'
+# Store config in %APPDATA%\phue-racing-flags on Windows, falling back to cwd
+_app_data_dir = os.path.join(os.environ.get('APPDATA', '.'), 'phue-racing-flags')
+os.makedirs(_app_data_dir, exist_ok=True)
+SAVE_FILE_PATH = os.path.join(_app_data_dir, 'prf-save.json')
+
 HUE_CONNECTION = {
     'ip': '',
     'lights': [],
@@ -45,9 +49,14 @@ STOP_SYNC = True
 @eel.expose
 def init_bridge_connection():
     load_hue_connection_from_file()
-    eel.mutate_connection_works(bridge_connection_works())
+    works = bridge_connection_works()
+    eel.mutate_connection_works(works)
     eel.mutate_hue_connection(HUE_CONNECTION)
-    eel.mutate_available_lights(get_lights_from_bridge(Bridge(HUE_CONNECTION['ip'])))
+    if works:
+        try:
+            eel.mutate_available_lights(get_lights_from_bridge(Bridge(HUE_CONNECTION['ip'])))
+        except Exception as e:
+            print(f'Failed to retrieve lights from bridge: {e}')
     if HUE_CONNECTION['auto_sync']:
         eel.mutate_live_sync_running(True)
         start_sync()
@@ -79,17 +88,17 @@ def start_sync():
     if STOP_SYNC:
         STOP_SYNC = False
         while True:
-            if HUE_CONNECTION['sim'] == 'AC':
-                sync_ac_color()
-                eel.sleep(0.1)
+            try:
+                if HUE_CONNECTION['sim'] == 'AC':
+                    sync_ac_color()
+                elif HUE_CONNECTION['sim'] == 'ACC':
+                    sync_acc_color()
+                elif HUE_CONNECTION['sim'] == 'iRacing':
+                    sync_iracing_color()
+            except Exception as e:
+                print(f'Sync error: {e}')
 
-            if HUE_CONNECTION['sim'] == 'ACC':
-                sync_acc_color()
-                eel.sleep(0.1)
-
-            if HUE_CONNECTION['sim'] == 'iRacing':
-                sync_iracing_color()
-                eel.sleep(0.1)
+            eel.sleep(0.1)
 
             if STOP_SYNC:
                 break
@@ -102,14 +111,17 @@ def stop_sync():
 
 
 def save_hue_connection_to_file():
-    save_file = open(SAVE_FILE_PATH, 'w')
-    json.dump(HUE_CONNECTION, save_file)
+    try:
+        with open(SAVE_FILE_PATH, 'w') as save_file:
+            json.dump(HUE_CONNECTION, save_file)
+    except Exception as e:
+        print(f'Failed to save settings: {e}')
 
 
 def load_hue_connection_from_file():
     try:
-        save_file = open(SAVE_FILE_PATH, 'r')
-        data = json.load(save_file)
+        with open(SAVE_FILE_PATH, 'r') as save_file:
+            data = json.load(save_file)
         HUE_CONNECTION['ip'] = data['ip']
         HUE_CONNECTION['lights'] = data['lights']
         HUE_CONNECTION['brightness'] = data['brightness']
@@ -155,15 +167,18 @@ def get_lights_from_bridge(bridge: Bridge) -> []:
 
 
 def raise_color(color_hex: str):
-    if color_hex == '' or color_hex == '#000000':
-        for light in HUE_CONNECTION['lights']:
-            Bridge(HUE_CONNECTION['ip']).set_light(light, {'transitiontime': 0, 'on': False})
-    else:
-        converter = Converter()
-        color_xy = converter.hex_to_xy(color_hex.replace('#', ''))
-        for light in HUE_CONNECTION['lights']:
-            Bridge(HUE_CONNECTION['ip']).set_light(light, {'transitiontime': 0, 'on': True, 'bri': int(HUE_CONNECTION['brightness']),
-                                                           'xy': color_xy})
+    try:
+        if color_hex == '' or color_hex == '#000000':
+            for light in HUE_CONNECTION['lights']:
+                Bridge(HUE_CONNECTION['ip']).set_light(light, {'transitiontime': 0, 'on': False})
+        else:
+            converter = Converter()
+            color_xy = converter.hex_to_xy(color_hex.replace('#', ''))
+            for light in HUE_CONNECTION['lights']:
+                Bridge(HUE_CONNECTION['ip']).set_light(light, {'transitiontime': 0, 'on': True, 'bri': int(HUE_CONNECTION['brightness']),
+                                                               'xy': color_xy})
+    except Exception as e:
+        print(f'Failed to set light color: {e}')
 
 
 def raise_ac_flag(flag: ac.ACFlagType):
@@ -256,6 +271,6 @@ def resource_path(rel_path):
 
 
 if __name__ == '__main__':
-    eel.init('web')
+    eel.init('web/dist')
     eel.browsers.set_path('electron', resource_path('node_modules\electron\dist\electron.exe'))
     eel.start('index.html', mode='electron')

@@ -1,4 +1,6 @@
-const store = Vuex.createStore({
+import { createStore } from 'vuex'
+
+const store = createStore({
     state() {
         return {
             hueConnection: {

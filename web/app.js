@@ -1,10 +1,17 @@
+import { createApp } from 'vue'
+import { createRouter, createWebHashHistory } from 'vue-router'
+import 'bulma/css/bulma.min.css'
+import 'bulma-extensions/dist/css/all.min.css'
+import '@fortawesome/fontawesome-free/css/all.min.css'
+import './style.css'
+
 import SettingsComponent from "./components/SettingsComponent.js";
 import NavigationComponent from "./components/NavigationComponent.js";
 import MainComponent from "./components/MainComponent.js";
 import store from './store.js';
 
 
-const app = Vue.createApp({
+const app = createApp({
     components: {
         'app-navigation-component': NavigationComponent,
     },
@@ -26,8 +33,8 @@ const routes = [
     { path: '/settings', component: SettingsComponent }
 ];
 
-const router = VueRouter.createRouter({
-    history: VueRouter.createWebHashHistory(),
+const router = createRouter({
+    history: createWebHashHistory(),
     routes
 });
 

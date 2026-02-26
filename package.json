@@ -4,6 +4,10 @@
   "description": "Use your Philips Hue lights as Racing Flags.",
   "main": "main.js",
   "scripts": {
+    "build": "vite build",
+    "dev:watch": "vite build --watch",
+    "lint:js": "eslint web/app.js web/store.js web/components main.js",
+    "lint:py": "ruff check .",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "repository": {
@@ -17,6 +21,16 @@
   },
   "homepage": "https://github.com/TUnbehaun/phue-racing-flags#readme",
   "dependencies": {
-    "electron": "^16.0.1"
+    "@fortawesome/fontawesome-free": "^6.7.0",
+    "bulma": "^0.9.4",
+    "bulma-extensions": "^6.2.7",
+    "electron": "^33.0.0",
+    "vue": "^3.5.0",
+    "vue-router": "^4.4.0",
+    "vuex": "^4.1.0"
+  },
+  "devDependencies": {
+    "eslint": "^8.57.0",
+    "vite": "^6.0.0"
   }
 }
